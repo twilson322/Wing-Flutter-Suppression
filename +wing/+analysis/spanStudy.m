@@ -1,49 +1,52 @@
-function study = spanStudy(p)
-%SPANSTUDY The whole wing without control: flutter point against the published one, its convergence with
-%   the number of elements and modes, and frequency and damping of the two lowest modes against airspeed.
-study.parameters = p;
-s = wing.span.structure(p);
-study.frequency_radps = s.frequency_radps;
-undamped = p;
+function study = spanStudy(parameters)
+%SPANSTUDY The whole wing without control: flutter point against the published one, its convergence
+%   with the number of elements and modes, and frequency and damping of the two lowest modes against
+%   airspeed.
+study.parameters = parameters;
+span = wing.span.structure(parameters);
+study.frequency_radps = span.frequency_radps;
+undamped = parameters;
 undamped.span.dampingRatio = 0;
-[study.flutterSpeed, study.flutterFrequency] = flutter(p);
+[study.flutterSpeed, study.flutterFrequency] = flutter(parameters);
 [study.undampedSpeed, study.undampedFrequency] = flutter(undamped);
-for k = 1:numel(p.span.elementSweep)
-    q = undamped;
-    q.span.elements = p.span.elementSweep(k);
-    study.speedByElements(k) = flutter(q);
+for elementIndex = 1:numel(parameters.span.elementSweep)
+    variant = undamped;
+    variant.span.elements = parameters.span.elementSweep(elementIndex);
+    study.speedByElements(elementIndex) = flutter(variant);
 end
-for k = 1:numel(p.span.modeSweep)
-    q = undamped;
-    q.span.modes = p.span.modeSweep(k);
-    study.speedByModes(k) = flutter(q);
+for modeIndex = 1:numel(parameters.span.modeSweep)
+    variant = undamped;
+    variant.span.modes = parameters.span.modeSweep(modeIndex);
+    study.speedByModes(modeIndex) = flutter(variant);
 end
 study.speeds = 20:2:200;
 study.modeFrequency = nan(numel(study.speeds), 2);
 study.modeDamping = nan(numel(study.speeds), 2);
-previous = 1i * s.frequency_radps(1:2);
-for n = 1:numel(study.speeds)
-    model = wing.span.wingModel(study.speeds(n), p, s);
+previous = 1i * span.frequency_radps(1:2);
+for speedIndex = 1:numel(study.speeds)
+    model = wing.span.wingModel(study.speeds(speedIndex), parameters, span);
     lambda = eig(model.A);
     lambda = lambda(imag(lambda) > 1);
-    for m = 1:2
-        [~, nearest] = min(abs(lambda - previous(m)));
-        previous(m) = lambda(nearest);
-        study.modeFrequency(n, m) = abs(previous(m));
-        study.modeDamping(n, m) = -real(previous(m)) / abs(previous(m));
+    for caseIndex = 1:2
+        [~, nearest] = min(abs(lambda - previous(caseIndex)));
+        previous(caseIndex) = lambda(nearest);
+        study.modeFrequency(speedIndex, caseIndex) = abs(previous(caseIndex));
+        study.modeDamping(speedIndex, caseIndex) = -real(previous(caseIndex)) / ...
+            abs(previous(caseIndex));
     end
 end
-study.nodeY = s.nodeY;
-study.nodeShape = s.nodeShape(:, :, 1:3);
+study.nodeY = span.nodeY;
+study.nodeShape = span.nodeShape(:, :, 1:3);
 end
 
-function [speed, frequency] = flutter(p)
-s = wing.span.structure(p);
-[speed, frequency] = wing.model.flutterPoint(p, @(U) uncontrolled(U, p, s));
+function [speed, frequency] = flutter(parameters)
+span = wing.span.structure(parameters);
+[speed, frequency] = wing.model.flutterPoint(parameters, ...
+    @(airspeed) uncontrolled(airspeed, parameters, span));
 end
 
-function model = uncontrolled(U, p, s)
+function model = uncontrolled(speed, parameters, span)
 % The flap and gust states do not feel the wing, and the still flap's double integrator is left out.
-full = wing.span.wingModel(U, p, s);
+full = wing.span.wingModel(speed, parameters, span);
 model.A = full.A(1:full.index.flap - 1, 1:full.index.flap - 1);
 end

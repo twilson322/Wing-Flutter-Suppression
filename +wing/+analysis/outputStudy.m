@@ -1,32 +1,36 @@
-function study = outputStudy(p)
-%OUTPUTSTUDY Flutter suppression from the two wingtip accelerometers: the speed range each controller
-%   keeps stable, its loop margins with the loop broken at the flap command, and what weighting the tip
-%   more heavily buys against gusts and costs in speed range.
-s = wing.span.structure(p);
-study.parameters = p;
-designs = wing.span.designSchedule(p, s);
-fixed = wing.span.outputDesign(p.output.fixedDesignSpeed_mps, p, s);
+function study = outputStudy(parameters)
+%OUTPUTSTUDY Flutter suppression from the two wingtip accelerometers: the speed range each
+%   controller keeps stable, its loop margins with the loop broken at the flap command, and what
+%   weighting the tip more heavily buys against gusts and costs in speed range.
+span = wing.span.structure(parameters);
+study.parameters = parameters;
+designs = wing.span.designSchedule(parameters, span);
+fixed = wing.span.outputDesign(parameters.output.fixedDesignSpeed_mps, parameters, span);
 study.speeds = 40:1:260;
-for n = 1:numel(study.speeds)
-    plant = wing.span.wingModel(study.speeds(n), p, s);
-    [~, ~, study.scheduledRadius(n)] = wing.span.closedLoop(plant, wing.span.scheduledController(designs, study.speeds(n)), p);
-    [~, ~, study.fixedRadius(n)] = wing.span.closedLoop(plant, fixed, p);
+for speedIndex = 1:numel(study.speeds)
+    plant = wing.span.wingModel(study.speeds(speedIndex), parameters, span);
+    [~, ~, study.scheduledRadius(speedIndex)] = wing.span.closedLoop(plant, ...
+        wing.span.scheduledController(designs, study.speeds(speedIndex)), parameters);
+    [~, ~, study.fixedRadius(speedIndex)] = wing.span.closedLoop(plant, fixed, parameters);
 end
 study.scheduledTop = topSpeed(study.speeds, study.scheduledRadius);
 study.fixedTop = topSpeed(study.speeds, study.fixedRadius);
-study.marginSpeeds = p.output.designSpeeds_mps;
-for n = 1:numel(study.marginSpeeds)
-    plant = wing.span.wingModel(study.marginSpeeds(n), p, s);
-    study.margins(n) = loopMargins(plant, wing.span.scheduledController(designs, study.marginSpeeds(n)), p);
+study.marginSpeeds = parameters.output.designSpeeds_mps;
+for marginSpeedIndex = 1:numel(study.marginSpeeds)
+    plant = wing.span.wingModel(study.marginSpeeds(marginSpeedIndex), parameters, span);
+    study.margins(marginSpeedIndex) = loopMargins(plant, ...
+        wing.span.scheduledController(designs, study.marginSpeeds(marginSpeedIndex)), parameters);
 end
-study.tipReference_m = p.output.tipReferenceSweep_m;
-for k = 1:numel(study.tipReference_m)
-    q = p;
-    q.output.tipReference_m = study.tipReference_m(k);
-    trial = wing.span.designSchedule(q, s);
-    radius = arrayfun(@(U) nthargout(3, @wing.span.closedLoop, wing.span.wingModel(U, q, s), wing.span.scheduledController(trial, U), q), study.speeds);
-    study.sweepTop(k) = topSpeed(study.speeds, radius);
-    study.sweepMomentRatio(k) = worstMomentRatio(q, s, trial);
+study.tipReference_m = parameters.output.tipReferenceSweep_m;
+for controller = 1:numel(study.tipReference_m)
+    variant = parameters;
+    variant.output.tipReference_m = study.tipReference_m(controller);
+    trial = wing.span.designSchedule(variant, span);
+    radius = arrayfun(@(speed) nthargout(3, @wing.span.closedLoop, ...
+        wing.span.wingModel(speed, variant, span), wing.span.scheduledController(trial, speed), ...
+        variant), study.speeds);
+    study.sweepTop(controller) = topSpeed(study.speeds, radius);
+    study.sweepMomentRatio(controller) = worstMomentRatio(variant, span, trial);
 end
 end
 
@@ -39,41 +43,44 @@ if ~isempty(unstable)
 end
 end
 
-function ratio = worstMomentRatio(p, s, designs)
-U = p.gust.speed_mps;
-plant = wing.span.wingModel(U, p, s);
-[gust, wings] = wing.span.gustSet(U, p);
-options = struct('gust', gust, 'duration_s', p.gust.duration_s, 'wings', wings, 'play_rad', 0, 'noise', 0, 'initial', zeros(size(plant.A, 1), wings));
-open = wing.span.simulate(plant, [], p, options);
-closed = wing.span.simulate(plant, wing.span.scheduledController(designs, U), p, options);
+function ratio = worstMomentRatio(parameters, span, designs)
+speed = parameters.gust.speed_mps;
+plant = wing.span.wingModel(speed, parameters, span);
+[gust, wings] = wing.span.gustSet(speed, parameters);
+options = struct('gust', gust, 'duration_s', parameters.gust.duration_s, 'wings', wings, ...
+    'play_rad', 0, 'noise', 0, 'initial', zeros(size(plant.A, 1), wings));
+open = wing.span.simulate(plant, [], parameters, options);
+closed = wing.span.simulate(plant, wing.span.scheduledController(designs, speed), parameters, ...
+    options);
 ratio = max(abs(closed.rootMoment(:))) / max(abs(open.rootMoment(:)));
 end
 
-function m = loopMargins(plant, k, p)
-% How far the command that reaches the actuator can be scaled or delayed in phase, while the filter still
-% sees the original command, before the loop goes unstable.
+function margins = loopMargins(plant, controller, parameters)
+% How far the command that reaches the actuator can be scaled or delayed in phase, while the filter
+% still sees the original command, before the loop goes unstable.
 gains = logspace(-1.5, 1.5, 241);
 stable = false(size(gains));
-for n = 1:numel(gains)
-    [~, stable(n)] = wing.span.closedLoop(plant, k, p, gains(n));
+for gainIndex = 1:numel(gains)
+    [~, stable(gainIndex)] = wing.span.closedLoop(plant, controller, parameters, gains(gainIndex));
 end
 middle = ceil(numel(gains) / 2);
 low = find(~stable(1:middle), 1, 'last');
 high = find(~stable(middle:end), 1);
-m.lowerGain = 0;
-m.upperGain = inf;
+margins.lowerGain = 0;
+margins.upperGain = inf;
 if ~isempty(low)
-    m.lowerGain = gains(low + 1);
+    margins.lowerGain = gains(low + 1);
 end
 if ~isempty(high)
-    m.upperGain = gains(middle + high - 2);
+    margins.upperGain = gains(middle + high - 2);
 end
 phases = (1:180) * pi / 180;
-m.phase_deg = 180;
-for n = 1:numel(phases)
-    [~, lagging] = wing.span.closedLoop(plant, k, p, exp(-1i * phases(n)));
+margins.phase_deg = 180;
+for phaseIndex = 1:numel(phases)
+    [~, lagging] = wing.span.closedLoop(plant, controller, parameters, ...
+        exp(-1i * phases(phaseIndex)));
     if ~lagging
-        m.phase_deg = n - 1;
+        margins.phase_deg = phaseIndex - 1;
         break
     end
 end

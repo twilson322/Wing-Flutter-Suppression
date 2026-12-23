@@ -1,6 +1,7 @@
 function X = solveRiccati(A, B, Q, R)
-%SOLVERICCATI Stabilizing solution of A'X + XA - XBR^-1B'X + Q = 0 from the stable invariant subspace of
-%   the Hamiltonian matrix. Needs (A, B) stabilizable and no Hamiltonian eigenvalues on the imaginary axis.
+%SOLVERICCATI Stabilizing solution of A'X + XA - XBR^-1B'X + Q = 0 from the stable invariant
+%   subspace of the Hamiltonian matrix. Needs (A, B) stabilizable and no Hamiltonian eigenvalues on
+%   the imaginary axis.
 n = size(A, 1);
 H = [A, -B * (R \ B'); -Q, -A'];
 [V, D] = eig(H);

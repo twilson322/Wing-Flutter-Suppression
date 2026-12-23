@@ -1,12 +1,13 @@
-function [speed, frequency, sweep] = flutterPoint(p, modelAt)
-%FLUTTERPOINT Lowest airspeed where an eigenvalue of modelAt(speed).A crosses into the right half-plane,
-%   refined by bisection, with the frequency (rad/s) of that eigenvalue there. modelAt defaults to the
-%   open-loop section. sweep holds the largest real part at every speed in p.sweep.speeds_mps.
+function [speed, frequency, sweep] = flutterPoint(parameters, modelAt)
+%FLUTTERPOINT Lowest airspeed where an eigenvalue of modelAt(speed).A crosses into the right
+%   half-plane, refined by bisection, with the frequency (rad/s) of that eigenvalue there. modelAt
+%   defaults to the open-loop section. sweep holds the largest real part at every speed in
+%   parameters.sweep.speeds_mps.
 if nargin < 2
-    modelAt = @(U) wing.model.sectionModel(U, p);
+    modelAt = @(airspeed) wing.model.sectionModel(airspeed, parameters);
 end
-speeds = p.sweep.speeds_mps;
-growth = arrayfun(@(U) max(real(eig(modelAt(U).A))), speeds);
+speeds = parameters.sweep.speeds_mps;
+growth = arrayfun(@(airspeed) max(real(eig(modelAt(airspeed).A))), speeds);
 sweep = struct('speeds', speeds, 'growth', growth);
 first = find(growth(1:end - 1) < 0 & growth(2:end) >= 0, 1);
 speed = nan;
@@ -16,7 +17,7 @@ if isempty(first)
 end
 low = speeds(first);
 high = speeds(first + 1);
-while high - low > p.sweep.tolerance_mps
+while high - low > parameters.sweep.tolerance_mps
     middle = (low + high) / 2;
     if max(real(eig(modelAt(middle).A))) < 0
         low = middle;
@@ -26,6 +27,6 @@ while high - low > p.sweep.tolerance_mps
 end
 speed = (low + high) / 2;
 lambda = eig(modelAt(speed).A);
-[~, k] = max(real(lambda));
-frequency = abs(imag(lambda(k)));
+[~, fastest] = max(real(lambda));
+frequency = abs(imag(lambda(fastest)));
 end
