@@ -1,0 +1,262 @@
+{
+  "summary": "A simulated flexible wing that flutters at {wingFlutter} m/s, within {wingFlutterDifference}% of the published speed, and a flap controller that reads two wingtip accelerometers and holds it stable up to {scheduledTop} m/s.",
+  "coverAlt": "A wing section with a cherry red flap on its test springs in front of a striped sun on a seafoam background",
+  "dek": "Above a certain airspeed the air starts feeding energy into a wing's own vibration, and the oscillation grows until the wing breaks. That speed is the flutter speed. I modeled the Goland wing, first as a section and then as a full finite-element wing, and matched its published flutter speed within {wingFlutterDifference}%. A flap near the tip, driven by two accelerometers, keeps the wing stable well past that speed and cuts the bending load from gusts.",
+  "figures": [
+    {
+      "value": "{wingFlutter} m/s",
+      "label": "flutter speed of the whole wing in my model, against {publishedFlutter} m/s published"
+    },
+    {
+      "value": "{scheduledTop} m/s",
+      "label": "highest speed the accelerometer feedback holds the wing stable, {scheduledGain}% above the flutter speed"
+    },
+    {
+      "value": "{gustCut}%",
+      "label": "cut in the largest root bending moment over the design gusts at {gustSpeed} m/s"
+    },
+    {
+      "value": "{monteClosedLow} m/s",
+      "label": "speed that 95% of {monteDraws} randomly altered wings stay stable to with the same controller"
+    }
+  ],
+  "simIntro": "Run the section in a wind tunnel. The throttle sets the airspeed, Kick tilts the section by the angle you pick and lets go, and the switches turn the flap controller and the actuator's rate limit on and off. Everything runs the study's model in your browser at its {stepMs} ms step.",
+  "simNote": "The motion is shown at a tenth of its speed, because the flutter mode vibrates {flutterFrequencyHz} times a second. Plunge and pitch are drawn {drawScale} times larger than simulated. A section that passes {breakDeg}° of pitch is drawn breaking. The model does not cover that.",
+  "story": [
+    {
+      "heading": "How a Wing Flutters",
+      "text": "A wing section on springs has two ways to vibrate: bending, which moves it up and down, and twisting, which pitches it. The air couples them. As airspeed rises the two frequencies move toward each other, and at the flutter speed the twisting mode stops losing energy to the air and starts taking energy from it. Without control, the oscillation then grows every cycle."
+    },
+    {
+      "heading": "The Model",
+      "text": "I started with one section of the wing. It has the Goland wing's mass, chord and inertia, a center of mass 10% of chord behind the elastic axis, and spring rates that give the Goland wing's first bending and torsion frequencies. The loads are Theodorsen's, with the wake's lag represented by R. T. Jones' approximation of the Wagner function, which adds two states. A {flapPercent}% chord flap moves through an actuator with a {actuatorBandwidth} rad/s bandwidth, a {actuatorRateDeg}°/s rate limit and ±{actuatorTravelDeg}° of travel. The full wing then stacks these loads along {wingElements} beam elements that bend and twist."
+    },
+    {
+      "heading": "The Controller",
+      "text": "Two accelerometers at the wingtip are the only sensors. A Kalman filter turns them into an estimate of the wing's motion and the wake's lag, and a linear quadratic regulator (LQR) moves the flap from that estimate {outputRate} times a second. I designed both at eleven airspeeds from {designFrom} to {designTo} m/s and interpolate between them in flight."
+    }
+  ],
+  "section": [
+    "The section is a strip of wing {chord} m deep, held at both ends by plunge springs and twisted about its elastic axis at {elasticAxisPercent}% of chord by a torsion spring. Its center of mass sits at {cgPercent}% of chord, behind the elastic axis, which is what lets bending and twisting feed each other.",
+    "The flap is hinged at {hingePercent}% of chord. Its actuator follows the controller's command through a second-order lag, and with its limits on it cannot move the flap faster than {actuatorRateDeg}°/s or farther than {actuatorTravelDeg}°."
+  ],
+  "sectionLabels": [
+    [
+      "skin",
+      "Wing section, {chord} m chord"
+    ],
+    [
+      "spar",
+      "Elastic axis, {elasticAxisPercent}% of chord"
+    ],
+    [
+      "ballast",
+      "Center of mass, {cgPercent}% of chord"
+    ],
+    [
+      "flap",
+      "Flap, {flapPercent}% of chord"
+    ],
+    [
+      "actuator",
+      "Flap actuator, {actuatorRateDeg}°/s limit"
+    ],
+    [
+      "plunge",
+      "Plunge springs, {plungeHz} Hz"
+    ],
+    [
+      "torsion",
+      "Torsion spring, {pitchHz} Hz"
+    ]
+  ],
+  "results": [
+    {
+      "heading": "The Whole Wing Flutters within {wingFlutterDifference}% of the Published Speed",
+      "text": [
+        "The Goland wing is a uniform cantilever that researchers have used to check flutter codes since 1945. My finite-element model has {wingElements} beam elements and keeps {wingModes} vibration modes. It flutters at {wingFlutter} m/s and {wingFlutterRad} rad/s, against {publishedFlutter} m/s and {publishedFlutterRad} rad/s published by Goland and Luke.",
+        "Doubling the number of elements moves the flutter speed by {meshChange}%. The studies below add {wingDampingPercent}% structural damping, which raises it to {wingDampedFlutter} m/s."
+      ],
+      "chart": "@wingTable"
+    },
+    {
+      "heading": "Twisting Loses Its Damping at {wingDampedFlutter} m/s",
+      "text": [
+        "Without air the first two modes vibrate at {wingMode1Hz} and {wingMode2Hz} Hz, the values published for this wing. The damping of the twisting mode rises at first and then falls through zero, and past that point the wing takes energy from the air every cycle."
+      ],
+      "chart": "@wingDamping"
+    },
+    {
+      "heading": "Two Accelerometers Are Enough to Fly Past Flutter",
+      "text": [
+        "The controller is designed on {designModes} modes and tested on a wing with {wingModes}, so it also has to leave alone the modes it does not know about. It keeps the wing stable up to {scheduledTop} m/s, {scheduledGain}% above the flutter speed.",
+        "I expected scheduling on airspeed to add range. It did not. One controller designed at {fixedDesign} m/s and used everywhere reaches {fixedTop} m/s.",
+        "Weighting the tip's motion more heavily makes the flap work harder against gusts and costs speed range. The gentlest controller I tried reaches {tradeGentleTop} m/s but cuts the gust load by only {tradeGentleCut}%. The hardest working one cuts it by {tradeHardCut}% and stops at {tradeHardTop} m/s."
+      ],
+      "chart": "@tradeoff"
+    },
+    {
+      "heading": "The Flap Cuts the Largest Gust Load by {gustCut}%",
+      "text": [
+        "The gusts follow the one-minus-cosine shape in the CS-25 rules for transport aircraft, with gradient distances from {gustFrom} to {gustTo} m. At {gustSpeed} m/s, below the flutter speed, the controller lowers the peak bending moment at the root by {gustCutMin} to {gustCutMax}% depending on the gust. It uses at most {gustFlap}° of flap."
+      ],
+      "chart": "@gustMoments"
+    },
+    {
+      "heading": "Past Flutter, the Actuator Decides How Large a Gust the Wing Can Take",
+      "text": [
+        "Below the flutter speed the wing settles after every gust I tried, up to {recoverCap} m/s, whatever the flap does. Above it the flap has to catch the motion, and its rate and travel limits set how much it can catch. At 150 m/s the wing recovers from gusts up to {recoverAt150} m/s. Between the flutter speed and 175 m/s the smallest limit is {recoverLow} m/s."
+      ],
+      "chart": "@recoverGust"
+    },
+    {
+      "heading": "A Worn Flap Drive Shakes the Wing Only Past Flutter",
+      "text": [
+        "With {playDeg}° of play in the flap's drive, the flap ignores the smallest commands. Below the flutter speed that does nothing. From {cycleFrom} m/s the wing falls into a steady oscillation of up to {cycleLargest}° of flap that neither grows nor dies.",
+        "The describing-function method predicts this by hand. It replaces the play with the average gain and lag it gives a sine wave. It finds the same speeds and trend, and the simulated oscillations are {cycleUnderPrediction} to {cycleOverPrediction}% larger."
+      ],
+      "chart": "@limitCycle"
+    },
+    {
+      "heading": "The Controller Works on Most Wings It Was Not Designed For",
+      "text": [
+        "I drew {monteDraws} wings with random errors of {monteSd}% (one standard deviation) in mass, inertia and both stiffnesses, and a shifted center of mass. Without control, 98% of them flutter between {monteOpenLow} and {monteOpenHigh} m/s. With the nominal controller, 95% stay stable to {monteClosedLow} m/s.",
+        "The other end matters more. {monteEarlyShare}% of the wings, mostly those that twist too easily, go unstable below 150 m/s with control, barely above their own flutter speed, and the worst does so at {monteClosedMin} m/s. The controller never lowered a wing's flutter speed, but it would have to be tuned to a measured wing before it could be relied on."
+      ],
+      "chart": "@monteCarlo"
+    },
+    {
+      "heading": "The Model Matches the Published Benchmark to Four Digits",
+      "text": [
+        "The benchmark is the pitch-plunge airfoil of Lee, Price and Wong, with mass ratio {benchmarkMassRatio}, elastic axis at the quarter chord and the same Wagner approximation. Its published flutter speed index is {benchmarkPublished}, and my state-space model gives {benchmarkSpeed}.",
+        "A second, separate calculation in the frequency domain, the k method, gives the same flutter speeds. With the exact Theodorsen function instead of the approximation, the flutter speed drops by {exactDifference}% for the wing section, which is the cost of the approximation."
+      ],
+      "chart": "@benchmark"
+    },
+    {
+      "heading": "The Two Frequencies Meet at the Flutter Speed",
+      "text": [
+        "The springs alone would give {plungeHz} Hz in bending and {pitchHz} Hz in twisting, and the offset center of mass couples them. As airspeed rises, the air stiffens bending and softens twisting until the two vibrate together near {flutterFrequencyHz} Hz at {flutterSpeed} m/s."
+      ],
+      "chart": "@frequency"
+    },
+    {
+      "heading": "Damping of the Twisting Mode Falls Through Zero at {flutterSpeed} m/s",
+      "text": [
+        "The damping ratio measures how fast a mode's vibration dies out. Below the flutter speed the air damps both modes. At {flutterSpeed} m/s the twisting mode's damping crosses zero and it becomes unstable, while bending keeps gaining damping."
+      ],
+      "chart": "@damping"
+    },
+    {
+      "heading": "Flap Control Keeps the Section Stable From {stableFrom} m/s to {stableTo} m/s",
+      "text": [
+        "The chart shows the growth rate of the least stable mode. Above zero the section is unstable. Without control that happens at {flutterSpeed} m/s. With the fixed LQR gain the section stays stable up to {stableTo} m/s, {stableGain}% higher.",
+        "Below {stableFrom} m/s the controlled section is barely unstable, growing at {lowGrowth} per second, because the model has no structural damping, as in the benchmark, and the flap has almost no air to push on there."
+      ],
+      "chart": "@growth"
+    },
+    {
+      "heading": "The Upper Limit Comes From the Flap Reversing",
+      "text": [
+        "At {stableTo} m/s the controlled section fails without oscillating, at zero frequency. A trailing-edge flap pushed down raises lift but also twists the section nose down, which lowers lift. Above {reversalSpeed} m/s the twist wins and a steady flap deflection lowers the lift, so a gain designed for the other sign starts pushing the wrong way.",
+        "Without control, the section would diverge statically at {divergenceSpeed} m/s."
+      ],
+      "chart": "@reversal"
+    },
+    {
+      "heading": "Loop Margins of the Section at {designSpeed} m/s",
+      "text": [
+        "Margins are measured with the loop broken at the flap command. The loop stays stable if its gain is scaled anywhere from {lowerGain} times to more than {upperGain} times the design gain. The phase margin is {phaseMargin}° at {crossoverHz} Hz, so the loop tolerates {delayMs} ms of extra delay. These are the margins full-state LQR guarantees. The accelerometer feedback on the whole wing keeps less, with {margin150Phase}° of phase margin at 150 m/s."
+      ],
+      "chart": "@margins"
+    },
+    {
+      "heading": "The Actuator's Rate Limit Sets How Large a Disturbance the Flap Can Fix",
+      "text": [
+        "Each run tilts the section, lets go and counts as recovered if the pitch over its last half second, {durationS} s in, stays under {recoveredSharePercent}% of the tilt. Below the flutter speed every tilt up to {largestPitchDeg}°, the largest tried, settles. Above it the largest recoverable tilt falls fast.",
+        "At {designSpeed} m/s the controller asks for {rateDemand}°/s of flap rate per degree of tilt, and the actuator can give {actuatorRateDeg}°/s."
+      ],
+      "chart": "@recovery"
+    },
+    {
+      "heading": "Three Responses at {designSpeed} m/s",
+      "text": [
+        "From a {exampleDeg}° tilt, the section without control diverges within a second. With control and an unlimited actuator it settles. With the {actuatorRateDeg}°/s limit, the same controller cannot move the flap fast enough and the section diverges, while a {recoverableDesignDeg}° tilt still settles. Lines end where the pitch passes {plotLimitDeg}°."
+      ],
+      "chart": "@examples"
+    }
+  ],
+  "log": [
+    {
+      "title": "I Had Used the Wing's Inertia about the Wrong Axis",
+      "symptom": "The first full wing fluttered at 128.9 m/s, 6% below the published speed, and its second mode vibrated at 14.2 Hz instead of 15.2 Hz.",
+      "cause": "The published inertia of 8.64 kg·m is about the elastic axis. My section model had treated it as about the center of mass and added the offset a second time. The section's own flutter speed had looked right by coincidence, because a two-dimensional section flutters earlier than the whole wing.",
+      "fix": "With the inertia corrected, the whole wing flutters at {wingFlutter} m/s. I reran every section study, and the section's flutter speed moved from 137.3 to {flutterSpeed} m/s."
+    },
+    {
+      "title": "The Simulated Limit Cycle Was Seven Times Too Large",
+      "symptom": "My first freeplay runs settled into oscillations about seven times larger than the describing function predicted, and nearly the same size for every amount of play.",
+      "cause": "The worn drive in my simulation followed the actuator with a 400 rad/s lag. At the flutter frequency that lag took about 20° of phase, so it was the lag and not the play that upset the loop.",
+      "fix": "With a drive that follows closely, the oscillation grows with the play and stays within {cycleOverPrediction}% of the prediction."
+    },
+    {
+      "title": "The K Method Disagreed With the State-Space Model",
+      "symptom": "My first frequency-domain check gave flutter speeds nowhere near the state-space model's, for both the benchmark and the wing section.",
+      "cause": "Each eigenvalue of the k method's problem is the squared frequency divided by one plus the needed damping. I inverted it once too often, so the frequency and damping I read off were the wrong quantities.",
+      "fix": "With the mapping corrected, the k method and the state-space model agree to four digits on the benchmark ({benchmarkSpeed}) and on the section ({kJonesSpeed} m/s against {flutterSpeed} m/s)."
+    },
+    {
+      "title": "A Rate-Limited Flap Could Not Recover a {exampleDeg}° Disturbance",
+      "symptom": "At {designSpeed} m/s the controller recovered a {exampleDeg}° tilt with an ideal actuator, and the same tilt diverged once the rate limit was on.",
+      "cause": "Near the flutter frequency the controller needs {rateDemand}°/s of flap rate per degree of tilt. A rate-limited flap lags behind its command, the lag adds phase, and the loop goes unstable.",
+      "fix": "The study now finds the largest recoverable tilt at every speed. At {designSpeed} m/s it is {recoverableDesignDeg}°, so the flap actuator, not the control law, limits suppression here."
+    },
+    {
+      "title": "The Fixed Gain Failed at {stableTo} m/s Without Oscillating",
+      "symptom": "Sweeping airspeed with the design gain, the closed loop lost stability at {stableTo} m/s through a mode with zero frequency instead of a flutter oscillation.",
+      "cause": "The flap reverses at {reversalSpeed} m/s. Past it, the gain designed at {designSpeed} m/s feeds the flap back with the wrong sign for steady loads.",
+      "fix": "The page reports {stableTo} m/s as the controller's upper limit, and the whole wing's controller is designed and tested on accelerometers across the speed range."
+    }
+  ],
+  "testIntro": "{testCount} automated tests check the claims the results depend on. They all run with runAllTests in about {testSeconds} s.",
+  "tests": [
+    "The flap's steady lift and moment slopes match thin-airfoil theory, and a flap hinged at the trailing edge gives nothing.",
+    "The apparent mass of plunge, pitch and flap is symmetric and positive definite.",
+    "The benchmark airfoil flutters within 0.5% of its published speed index.",
+    "The state-space model and the separately built k method agree within 0.1%, and the exact Theodorsen function stays within 2%.",
+    "Without air the section vibrates at its structure's frequencies, and with the center of mass on the elastic axis at exactly the bending and torsion frequencies.",
+    "The lag states reproduce Jones' Wagner function for a step at any airspeed.",
+    "The Riccati solver matches the closed form for a scalar system and has a small residual on the wing section.",
+    "The LQR keeps its guaranteed margins at the design speed: half the gain and 60° of phase.",
+    "The time simulation follows the exact linear solution, and the actuator limits change nothing for a response that stays inside them.",
+    "Out-of-range parameters are rejected with an error that names them.",
+    "The whole wing flutters within 1% of the published speed and 3% of the published frequency, and halving the elements' size changes the speed by less than 0.1%.",
+    "With the center of mass on the elastic axis, the beam's frequencies match the exact ones for a uniform cantilever.",
+    "On a nearly rigid wing, a steady gust gives the root bending moment that strip theory gives by hand.",
+    "The accelerometer feedback keeps the wing stable from 60 to 165 m/s, and the time simulation settles where the eigenvalues say it should.",
+    "The discrete Riccati solver satisfies its equation and stabilizes random unstable systems."
+  ],
+  "notes": [
+    {
+      "heading": "Where the Numbers Come From",
+      "text": "Every number on this page is computed by tools/export_web_data.py from the saved studies in results/. All studies run from one parameter file."
+    },
+    {
+      "heading": "What the Model Leaves Out",
+      "text": "The air is incompressible, and each strip of the wing feels only its own flow, with no loss of lift near the tip. That makes the predicted flutter speed low, so a wing with tip losses would flutter later. The flap is massless. The section studies read every state, including two aerodynamic states no sensor can measure, while the whole-wing controller reads only the accelerometers."
+    },
+    {
+      "heading": "About the Tunnel Above",
+      "text": "The section in your browser is the study's model ported to JavaScript, and it reproduces the study's saved runs. The controller's gain is the study's."
+    },
+    {
+      "heading": "References",
+      "text": "Theodorsen (1935), NACA Report 496, for the unsteady loads with a flap. Jones (1940), NACA Report 681, for the Wagner approximation. Lee, Price and Wong (1999), Progress in Aerospace Sciences 35, for the benchmark. Goland (1945), Journal of Applied Mechanics 12, for the wing properties. Goland and Luke (1948), Journal of Applied Mechanics 15, for the wing's flutter point. EASA CS-25.341 for the gusts."
+    }
+  ],
+  "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('flutter')   % under a minute\nrunStudy('control')   % about 5 minutes\nrunStudy('span')      % under a minute\nrunStudy('output')    % about 2 minutes\nrunStudy('gust')      % about 2 minutes\nrunStudy('freeplay')  % about 2 minutes\nrunStudy('monteCarlo') % about 5 minutes\n% then, from a terminal in the repository folder\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
+  "wing": {
+    "intro": "This is the whole wing, clamped at the root on the left, meeting an upward gust. Pick an airspeed, switch the flap controller on or off and send the gust. The dashed outline is the wing at rest.",
+    "note": "The motion is recorded from the study and shown at a quarter of its speed, with the bending drawn 5 times larger. The gust is {recoverGradient} m from its start to its peak. The two higher speeds are past the flutter speed and use half the gust."
+  }
+}
