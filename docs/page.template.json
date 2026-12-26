@@ -1,189 +1,189 @@
 {
- "summary": "A simulated airplane wing with a small flap that stops it from shaking itself apart, up to {scheduledTop} m/s instead of {wingFlutter} m/s.",
- "coverAlt": "A wing section with a cherry red flap on its test springs in front of a striped sun on a seafoam background",
- "dek": "Fly fast enough and the air can make a wing shake harder and harder until it breaks. This is called flutter. I simulated a wing that is known to do this and gave it a small moving flap. Two sensors at the tip feel the shaking, and the flap pushes back in time to stop it.",
- "figures": [
-  {
-   "value": "{wingFlutter} m/s",
-   "label": "speed at which my simulated wing starts to flutter. The published value is {publishedFlutter} m/s"
-  },
-  {
-   "value": "{scheduledTop} m/s",
-   "label": "fastest speed at which the flap keeps the wing calm, {scheduledGain}% faster than without it"
-  },
-  {
-   "value": "{gustCut}%",
-   "label": "less bending at the base of the wing in the strongest gust"
-  },
-  {
-   "value": "{monteClosedLow} m/s",
-   "label": "speed that 95% of {monteDraws} slightly different wings can reach with the same controller"
+  "summary": "A simulated airplane wing with a small flap that stops it from shaking itself apart, up to {scheduledTop} m/s instead of {wingFlutter} m/s.",
+  "coverAlt": "A wing section with a cherry red flap on its test springs in front of a striped sun on a seafoam background",
+  "dek": "Fly fast enough and the air can make a wing shake harder and harder until it breaks. This is called flutter. I simulated a wing that is known to do this and gave it a small moving flap. Two sensors at the tip feel the shaking, and the flap pushes back in time to stop it.",
+  "figures": [
+    {
+      "value": "{wingFlutter} m/s",
+      "label": "speed at which my simulated wing starts to flutter. The published value is {publishedFlutter} m/s"
+    },
+    {
+      "value": "{scheduledTop} m/s",
+      "label": "fastest speed at which the flap keeps the wing calm, {scheduledGain}% faster than without it"
+    },
+    {
+      "value": "{gustCut}%",
+      "label": "less bending at the base of the wing in the strongest gust"
+    },
+    {
+      "value": "{monteClosedLow} m/s",
+      "label": "speed that 95% of {monteDraws} slightly different wings can reach with the same controller"
+    }
+  ],
+  "simIntro": "This is a slice of the wing in a wind tunnel, held by springs. Set the wind speed, press Kick to disturb it, and watch. Above {flutterSpeed} m/s it shakes itself apart unless you switch the flap on.",
+  "simNote": "You see it at a tenth of its speed, because it shakes {flutterFrequencyHz} times a second. The motion is drawn {drawScale} times larger than it is.",
+  "story": [
+    {
+      "heading": "Why a Wing Flutters",
+      "text": "A wing can bend up and down, and it can twist. In slow air both motions die out. In fast air they fall into the same rhythm. The twist then catches the wind at just the right moment to push the bend further, like pushing a child on a swing."
+    },
+    {
+      "heading": "What I Simulated",
+      "text": "I started with one slice of the wing on springs and then built the whole wing out of {wingElements} pieces. Engineers have tested their flutter programs on this wing since 1945, so I can compare my answer with theirs."
+    },
+    {
+      "heading": "How the Flap Stops It",
+      "text": "Two sensors at the wingtip feel how the wing moves. The computer works out the full motion from them and moves the flap {outputRate} times a second, always pushing against the shaking."
+    },
+    {
+      "heading": "Words to Know",
+      "text": "Flutter is shaking that takes its energy from the wind. A gust is a sudden burst of wind. The root is where the wing meets the airplane. 100 m/s is 360 km/h."
+    }
+  ],
+  "section": [
+    "A slice of the wing, {chord} m from front to back. One set of springs lets it move up and down, and another lets it twist. Its weight sits slightly behind the point it twists around, and that is what makes flutter possible.",
+    "The flap is the back {flapPercent}% of the slice. A motor can turn it by up to {actuatorTravelDeg}° in either direction, but not infinitely fast."
+  ],
+  "sectionLabels": [
+    [
+      "skin",
+      "Wing section, {chord} m chord"
+    ],
+    [
+      "spar",
+      "Point it twists around"
+    ],
+    [
+      "ballast",
+      "Balance point"
+    ],
+    [
+      "flap",
+      "Flap, {flapPercent}% of chord"
+    ],
+    [
+      "actuator",
+      "Motor that moves the flap"
+    ],
+    [
+      "plunge",
+      "Springs for up and down"
+    ],
+    [
+      "torsion",
+      "Spring for twisting"
+    ]
+  ],
+  "results": [
+    {
+      "heading": "My Wing Matches the Published One",
+      "text": [
+        "My simulated wing starts to flutter at {wingFlutter} m/s. The published answer is {publishedFlutter} m/s. That is a difference of {wingFlutterDifference}%."
+      ],
+      "chart": "@wingTable"
+    },
+    {
+      "heading": "Where Flutter Begins",
+      "text": [
+        "Damping tells how quickly shaking dies out. The line for twisting drops below zero at {wingDampedFlutter} m/s. From there on, every shake is bigger than the last."
+      ],
+      "chart": "@wingDamping"
+    },
+    {
+      "heading": "The Same Thing in One Slice",
+      "text": [
+        "A single slice of the wing does the same. Above {flutterSpeed} m/s its twisting no longer dies out."
+      ],
+      "chart": "@damping"
+    },
+    {
+      "heading": "Smoother in Gusts",
+      "text": [
+        "At {gustSpeed} m/s the flap cuts the bending at the root by {gustCutMin} to {gustCutMax}%, depending on the gust. It never has to move more than {gustFlap}°."
+      ],
+      "chart": "@gustMoments"
+    },
+    {
+      "heading": "The Flap Handles Smaller Gusts at Higher Speed",
+      "text": [
+        "Below the flutter speed, the wing calms down by itself. Above it, the flap has to catch every gust in time. At 150 m/s it can handle gusts of up to {recoverAt150} m/s."
+      ],
+      "chart": "@recoverGust"
+    },
+    {
+      "heading": "Not Every Wing Is the Same",
+      "text": [
+        "I changed the weight and stiffness of {monteDraws} wings at random and kept the same controller. 95% of them stay calm up to {monteClosedLow} m/s.",
+        "A few, mostly wings that twist too easily, start to flutter much earlier. So the controller would have to be adjusted to a measured wing before anyone flies with it."
+      ],
+      "chart": "@monteCarlo"
+    },
+    {
+      "heading": "Three Tries at {designSpeed} m/s",
+      "text": [
+        "The slice gets the same push each time. Without the flap it shakes itself apart in under a second. With a flap motor that has no speed limit it calms down. With a motor of limited speed, a {exampleDeg}° push is too much, but a {recoverableDesignDeg}° push is fine."
+      ],
+      "chart": "@examples"
+    }
+  ],
+  "log": [
+    {
+      "title": "I Read a Number the Wrong Way",
+      "symptom": "My first whole wing fluttered 6% too early.",
+      "cause": "The published value for how hard the wing is to twist is measured around one point. I had used it as if it were around another.",
+      "fix": "With that corrected, the wing matches the published speed. I redid every study that used the old value."
+    },
+    {
+      "title": "The Flap Was Too Slow",
+      "symptom": "At {designSpeed} m/s the flap stopped a {exampleDeg}° push with a motor that has no speed limit. With a limited motor the slice shook itself apart.",
+      "cause": "A slow flap arrives late. A late push adds to the shaking instead of stopping it.",
+      "fix": "I now find the largest push that the flap can handle at every speed and show it on this page."
+    },
+    {
+      "title": "The Flap Started to Work Backward",
+      "symptom": "At {stableTo} m/s the controlled slice failed without shaking at all.",
+      "cause": "At very high speed, a flap pushed down twists the whole wing down with it, so the wing loses lift instead of gaining it.",
+      "fix": "That speed is a limit of the wing itself. I report it as the controller's upper limit."
+    },
+    {
+      "title": "Two Methods Disagreed",
+      "symptom": "My second way of finding the flutter speed gave a very different answer.",
+      "cause": "I had flipped a fraction one time too many when I read out the result.",
+      "fix": "Both methods now agree to four digits."
+    }
+  ],
+  "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
+  "tests": [
+    "The flap's lift matches the textbook value.",
+    "The flutter speed matches two published examples.",
+    "Two separate methods find the same flutter speed.",
+    "Without wind, the wing vibrates at the right frequencies.",
+    "Splitting the wing into smaller pieces does not change the answer.",
+    "The controller keeps the wing calm from 60 to 165 m/s.",
+    "The simulation follows the exact solution where one exists.",
+    "A setting that makes no sense is rejected with a clear message."
+  ],
+  "notes": [
+    {
+      "heading": "Where the Numbers Come From",
+      "text": "A script reads every number on this page from saved simulation results."
+    },
+    {
+      "heading": "What Is Left Out",
+      "text": "Each slice feels only the air in front of it, and the lift does not fade near the tip as it would in flight. That makes my wing flutter a little earlier than a flying one."
+    },
+    {
+      "heading": "The Wind Tunnel Above",
+      "text": "It is the same simulation, rewritten for your browser and checked against the original."
+    },
+    {
+      "heading": "References",
+      "text": "Theodorsen (1935), NACA Report 496. Jones (1940), NACA Report 681. Goland (1945) and Goland and Luke (1948), Journal of Applied Mechanics. Lee, Price and Wong (1999), Progress in Aerospace Sciences. EASA CS-25.341 for the gusts."
+    }
+  ],
+  "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('flutter')   % under a minute\nrunStudy('control')   % about 5 minutes\nrunStudy('span')      % under a minute\nrunStudy('output')    % about 2 minutes\nrunStudy('gust')      % about 2 minutes\nrunStudy('freeplay')  % about 2 minutes\nrunStudy('monteCarlo') % about 5 minutes\n% then, from a terminal in the repository folder\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
+  "wing": {
+    "intro": "This is the whole wing, attached on the left. A gust hits it from below. Pick a speed, switch the flap on or off, and send the gust.",
+    "note": "It plays at a quarter of its speed, with the bending drawn 5 times larger. At the two higher speeds the wing would flutter without the flap."
   }
- ],
- "simIntro": "This is a slice of the wing in a wind tunnel, held by springs. Set the wind speed, press Kick to disturb it, and watch. Above {flutterSpeed} m/s it shakes itself apart unless you switch the flap on.",
- "simNote": "You see it at a tenth of its speed, because it shakes {flutterFrequencyHz} times a second. The motion is drawn {drawScale} times larger than it is.",
- "story": [
-  {
-   "heading": "Why a Wing Flutters",
-   "text": "A wing can bend up and down, and it can twist. In slow air both motions die out. In fast air they fall into the same rhythm. The twist then catches the wind at just the right moment to push the bend further, like pushing a child on a swing."
-  },
-  {
-   "heading": "What I Simulated",
-   "text": "I started with one slice of the wing on springs and then built the whole wing out of {wingElements} pieces. Engineers have tested their flutter programs on this wing since 1945, so I can compare my answer with theirs."
-  },
-  {
-   "heading": "How the Flap Stops It",
-   "text": "Two sensors at the wingtip feel how the wing moves. The computer works out the full motion from them and moves the flap {outputRate} times a second, always pushing against the shaking."
-  },
-  {
-   "heading": "Words to Know",
-   "text": "Flutter is shaking that takes its energy from the wind. A gust is a sudden burst of wind. The root is where the wing meets the airplane. 100 m/s is 360 km/h."
-  }
- ],
- "section": [
-  "A slice of the wing, {chord} m from front to back. One set of springs lets it move up and down, and another lets it twist. Its weight sits slightly behind the point it twists around, and that is what makes flutter possible.",
-  "The flap is the back {flapPercent}% of the slice. A motor can turn it by up to {actuatorTravelDeg}° in either direction, but not infinitely fast."
- ],
- "sectionLabels": [
-  [
-   "skin",
-   "Wing section, {chord} m chord"
-  ],
-  [
-   "spar",
-   "Point it twists around"
-  ],
-  [
-   "ballast",
-   "Balance point"
-  ],
-  [
-   "flap",
-   "Flap, {flapPercent}% of chord"
-  ],
-  [
-   "actuator",
-   "Motor that moves the flap"
-  ],
-  [
-   "plunge",
-   "Springs for up and down"
-  ],
-  [
-   "torsion",
-   "Spring for twisting"
-  ]
- ],
- "results": [
-  {
-   "heading": "My Wing Matches the Published One",
-   "text": [
-    "My simulated wing starts to flutter at {wingFlutter} m/s. The published answer is {publishedFlutter} m/s. That is a difference of {wingFlutterDifference}%."
-   ],
-   "chart": "@wingTable"
-  },
-  {
-   "heading": "Where Flutter Begins",
-   "text": [
-    "Damping tells how quickly shaking dies out. The line for twisting drops below zero at {wingDampedFlutter} m/s. From there on, every shake is bigger than the last."
-   ],
-   "chart": "@wingDamping"
-  },
-  {
-   "heading": "The Same Thing in One Slice",
-   "text": [
-    "A single slice of the wing does the same. Above {flutterSpeed} m/s its twisting no longer dies out."
-   ],
-   "chart": "@damping"
-  },
-  {
-   "heading": "Smoother in Gusts",
-   "text": [
-    "At {gustSpeed} m/s the flap cuts the bending at the root by {gustCutMin} to {gustCutMax}%, depending on the gust. It never has to move more than {gustFlap}°."
-   ],
-   "chart": "@gustMoments"
-  },
-  {
-   "heading": "The Flap Handles Smaller Gusts at Higher Speed",
-   "text": [
-    "Below the flutter speed, the wing calms down by itself. Above it, the flap has to catch every gust in time. At 150 m/s it can handle gusts of up to {recoverAt150} m/s."
-   ],
-   "chart": "@recoverGust"
-  },
-  {
-   "heading": "Not Every Wing Is the Same",
-   "text": [
-    "I changed the weight and stiffness of {monteDraws} wings at random and kept the same controller. 95% of them stay calm up to {monteClosedLow} m/s.",
-    "A few, mostly wings that twist too easily, start to flutter much earlier. So the controller would have to be adjusted to a measured wing before anyone flies with it."
-   ],
-   "chart": "@monteCarlo"
-  },
-  {
-   "heading": "Three Tries at {designSpeed} m/s",
-   "text": [
-    "The slice gets the same push each time. Without the flap it shakes itself apart in under a second. With a flap motor that has no speed limit it calms down. With a motor of limited speed, a {exampleDeg}° push is too much, but a {recoverableDesignDeg}° push is fine."
-   ],
-   "chart": "@examples"
-  }
- ],
- "log": [
-  {
-   "title": "I Read a Number the Wrong Way",
-   "symptom": "My first whole wing fluttered 6% too early.",
-   "cause": "The published value for how hard the wing is to twist is measured around one point. I had used it as if it were around another.",
-   "fix": "With that corrected, the wing matches the published speed. I redid every study that used the old value."
-  },
-  {
-   "title": "The Flap Was Too Slow",
-   "symptom": "At {designSpeed} m/s the flap stopped a {exampleDeg}° push with a motor that has no speed limit. With a limited motor the slice shook itself apart.",
-   "cause": "A slow flap arrives late. A late push adds to the shaking instead of stopping it.",
-   "fix": "I now find the largest push that the flap can handle at every speed and show it on this page."
-  },
-  {
-   "title": "The Flap Started to Work Backward",
-   "symptom": "At {stableTo} m/s the controlled slice failed without shaking at all.",
-   "cause": "At very high speed, a flap pushed down twists the whole wing down with it, so the wing loses lift instead of gaining it.",
-   "fix": "That speed is a limit of the wing itself. I report it as the controller's upper limit."
-  },
-  {
-   "title": "Two Methods Disagreed",
-   "symptom": "My second way of finding the flutter speed gave a very different answer.",
-   "cause": "I had flipped a fraction one time too many when I read out the result.",
-   "fix": "Both methods now agree to four digits."
-  }
- ],
- "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
- "tests": [
-  "The flap's lift matches the textbook value.",
-  "The flutter speed matches two published examples.",
-  "Two separate methods find the same flutter speed.",
-  "Without wind, the wing vibrates at the right frequencies.",
-  "Splitting the wing into smaller pieces does not change the answer.",
-  "The controller keeps the wing calm from 60 to 165 m/s.",
-  "The simulation follows the exact solution where one exists.",
-  "A setting that makes no sense is rejected with a clear message."
- ],
- "notes": [
-  {
-   "heading": "Where the Numbers Come From",
-   "text": "A script reads every number on this page from saved simulation results."
-  },
-  {
-   "heading": "What Is Left Out",
-   "text": "Each slice feels only the air in front of it, and the lift does not fade near the tip as it would in flight. That makes my wing flutter a little earlier than a flying one."
-  },
-  {
-   "heading": "The Wind Tunnel Above",
-   "text": "It is the same simulation, rewritten for your browser and checked against the original."
-  },
-  {
-   "heading": "References",
-   "text": "Theodorsen (1935), NACA Report 496. Jones (1940), NACA Report 681. Goland (1945) and Goland and Luke (1948), Journal of Applied Mechanics. Lee, Price and Wong (1999), Progress in Aerospace Sciences. EASA CS-25.341 for the gusts."
-  }
- ],
- "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('flutter')   % under a minute\nrunStudy('control')   % about 5 minutes\nrunStudy('span')      % under a minute\nrunStudy('output')    % about 2 minutes\nrunStudy('gust')      % about 2 minutes\nrunStudy('freeplay')  % about 2 minutes\nrunStudy('monteCarlo') % about 5 minutes\n% then, from a terminal in the repository folder\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
- "wing": {
-  "intro": "This is the whole wing, attached on the left. A gust hits it from below. Pick a speed, switch the flap on or off, and send the gust.",
-  "note": "It plays at a quarter of its speed, with the bending drawn 5 times larger. At the two higher speeds the wing would flutter without the flap."
- }
 }
