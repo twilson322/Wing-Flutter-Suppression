@@ -104,7 +104,7 @@
    "chart": "@gustMoments"
   },
   {
-   "heading": "Faster Means Less Room for Error",
+   "heading": "The Flap Handles Smaller Gusts at Higher Speed",
    "text": [
     "Below the flutter speed, the wing calms down by itself. Above it, the flap has to catch every gust in time. At 150 m/s it can handle gusts of up to {recoverAt150} m/s."
    ],
@@ -121,7 +121,7 @@
   {
    "heading": "Three Tries at {designSpeed} m/s",
    "text": [
-    "The slice gets the same push each time. Without the flap it shakes itself apart in under a second. With a perfect flap motor it calms down. With a motor of limited speed, a {exampleDeg}° push is too much, but a {recoverableDesignDeg}° push is fine."
+    "The slice gets the same push each time. Without the flap it shakes itself apart in under a second. With a flap motor that has no speed limit it calms down. With a motor of limited speed, a {exampleDeg}° push is too much, but a {recoverableDesignDeg}° push is fine."
    ],
    "chart": "@examples"
   }
@@ -135,7 +135,7 @@
   },
   {
    "title": "The Flap Was Too Slow",
-   "symptom": "At {designSpeed} m/s the flap stopped a {exampleDeg}° push with a perfect motor. With a limited motor the slice shook itself apart.",
+   "symptom": "At {designSpeed} m/s the flap stopped a {exampleDeg}° push with a motor that has no speed limit. With a limited motor the slice shook itself apart.",
    "cause": "A slow flap arrives late. A late push adds to the shaking instead of stopping it.",
    "fix": "I now find the largest push that the flap can handle at every speed and show it on this page."
   },
