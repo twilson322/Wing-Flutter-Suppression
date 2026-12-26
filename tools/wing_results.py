@@ -81,7 +81,7 @@ def wing_damping_chart(results):
         "type": "line",
         "x": rounded(speeds[shown], 0),
         "xLabel": "Airspeed, m/s",
-        "yLabel": "Damping, below 0 shaking grows",
+        "yLabel": "Damping, below 0 the vibration grows",
         "digits": 3,
         "xDigits": 0,
         "series": [

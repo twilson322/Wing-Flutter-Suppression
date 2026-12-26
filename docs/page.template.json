@@ -1,7 +1,7 @@
 {
-  "summary": "A simulated airplane wing with a small flap that stops it from shaking itself apart, up to {scheduledTop} m/s instead of {wingFlutter} m/s.",
+  "summary": "A simulated airplane wing with an actively controlled flap that prevents flutter, a dangerous vibration, up to {scheduledTop} m/s instead of {wingFlutter} m/s.",
   "coverAlt": "A wing section with a cherry red flap on its test springs in front of a striped sun on a seafoam background",
-  "dek": "Fly fast enough and the air can make a wing shake harder and harder until it breaks. This is called flutter. I simulated a wing that is known to do this and gave it a small moving flap. Two sensors at the tip feel the shaking, and the flap pushes back in time to stop it.",
+  "dek": "At high speed, the air can make a wing vibrate more and more until it breaks. This is called flutter. I simulated a wing that is known to do this and added a small controlled flap. Two sensors at the wingtip measure the vibration, and the flap moves to stop it.",
   "figures": [
     {
       "value": "{wingFlutter} m/s",
@@ -9,7 +9,7 @@
     },
     {
       "value": "{scheduledTop} m/s",
-      "label": "fastest speed at which the flap keeps the wing calm, {scheduledGain}% faster than without it"
+      "label": "fastest speed at which the flap keeps the wing stable, {scheduledGain}% faster than without it"
     },
     {
       "value": "{gustCut}%",
@@ -20,12 +20,12 @@
       "label": "speed that 95% of {monteDraws} slightly different wings can reach with the same controller"
     }
   ],
-  "simIntro": "This is a slice of the wing in a wind tunnel, held by springs. Set the wind speed, press Kick to disturb it, and watch. Above {flutterSpeed} m/s it shakes itself apart unless you switch the flap on.",
-  "simNote": "You see it at a tenth of its speed, because it shakes {flutterFrequencyHz} times a second. The motion is drawn {drawScale} times larger than it is.",
+  "simIntro": "This is a slice of the wing in a wind tunnel, held by springs. Set the wind speed, press Kick to disturb it, and watch. Above {flutterSpeed} m/s the vibration grows until the wing breaks, unless you switch the flap on.",
+  "simNote": "You see it at a tenth of its speed, because it vibrates {flutterFrequencyHz} times a second. The motion is drawn {drawScale} times larger than it is.",
   "story": [
     {
       "heading": "Why a Wing Flutters",
-      "text": "A wing can bend up and down, and it can twist. In slow air both motions die out. In fast air they fall into the same rhythm. The twist then catches the wind at just the right moment to push the bend further, like pushing a child on a swing."
+      "text": "A wing can bend up and down, and it can twist. In slow air both motions die out. In fast air they lock into the same rhythm, and the twist lets the wind push the bending further each time, like pushing a child on a swing."
     },
     {
       "heading": "What I Simulated",
@@ -33,11 +33,11 @@
     },
     {
       "heading": "How the Flap Stops It",
-      "text": "Two sensors at the wingtip feel how the wing moves. The computer works out the full motion from them and moves the flap {outputRate} times a second, always pushing against the shaking."
+      "text": "Two sensors at the wingtip measure how the wing moves. The controller estimates the full motion from them and moves the flap {outputRate} times a second to work against the vibration."
     },
     {
       "heading": "Words to Know",
-      "text": "Flutter is shaking that takes its energy from the wind. A gust is a sudden burst of wind. The root is where the wing meets the airplane. 100 m/s is 360 km/h."
+      "text": "Flutter is vibration that takes its energy from the wind. A gust is a sudden burst of wind. The root is where the wing meets the airplane. 100 m/s is 360 km/h."
     }
   ],
   "section": [
@@ -85,7 +85,7 @@
     {
       "heading": "Where Flutter Begins",
       "text": [
-        "Damping tells how quickly shaking dies out. The line for twisting drops below zero at {wingDampedFlutter} m/s. From there on, every shake is bigger than the last."
+        "Damping tells how quickly a vibration dies out. The line for twisting drops below zero at {wingDampedFlutter} m/s. From there on, every vibration grows."
       ],
       "chart": "@wingDamping"
     },
@@ -97,7 +97,7 @@
       "chart": "@damping"
     },
     {
-      "heading": "Smoother in Gusts",
+      "heading": "Less Bending in Gusts",
       "text": [
         "At {gustSpeed} m/s the flap cuts the bending at the root by {gustCutMin} to {gustCutMax}%, depending on the gust. It never has to move more than {gustFlap}°."
       ],
@@ -119,29 +119,29 @@
       "chart": "@monteCarlo"
     },
     {
-      "heading": "Three Tries at {designSpeed} m/s",
+      "heading": "Three Tests at {designSpeed} m/s",
       "text": [
-        "The slice gets the same push each time. Without the flap it shakes itself apart in under a second. With a flap motor that has no speed limit it calms down. With a motor of limited speed, a {exampleDeg}° push is too much, but a {recoverableDesignDeg}° push is fine."
+        "The slice gets the same push each time. Without the flap it becomes unstable in under a second. With a flap motor that has no speed limit it calms down. With a motor of limited speed, a {exampleDeg}° push is too much, but a {recoverableDesignDeg}° push is fine."
       ],
       "chart": "@examples"
     }
   ],
   "log": [
     {
-      "title": "I Read a Number the Wrong Way",
+      "title": "I Used a Published Value Incorrectly",
       "symptom": "My first whole wing fluttered 6% too early.",
       "cause": "The published value for how hard the wing is to twist is measured around one point. I had used it as if it were around another.",
       "fix": "With that corrected, the wing matches the published speed. I redid every study that used the old value."
     },
     {
       "title": "The Flap Was Too Slow",
-      "symptom": "At {designSpeed} m/s the flap stopped a {exampleDeg}° push with a motor that has no speed limit. With a limited motor the slice shook itself apart.",
-      "cause": "A slow flap arrives late. A late push adds to the shaking instead of stopping it.",
+      "symptom": "At {designSpeed} m/s the flap stopped a {exampleDeg}° push with a motor that has no speed limit. With a limited motor the slice became unstable.",
+      "cause": "A slow flap reacts late, and a late push adds to the vibration instead of stopping it.",
       "fix": "I now find the largest push that the flap can handle at every speed and show it on this page."
     },
     {
       "title": "The Flap Started to Work Backward",
-      "symptom": "At {stableTo} m/s the controlled slice failed without shaking at all.",
+      "symptom": "At {stableTo} m/s the controlled slice failed without vibrating at all.",
       "cause": "At very high speed, a flap pushed down twists the whole wing down with it, so the wing loses lift instead of gaining it.",
       "fix": "That speed is a limit of the wing itself. I report it as the controller's upper limit."
     },
@@ -170,7 +170,7 @@
     },
     {
       "heading": "What Is Left Out",
-      "text": "Each slice feels only the air in front of it, and the lift does not fade near the tip as it would in flight. That makes my wing flutter a little earlier than a flying one."
+      "text": "Each slice is only affected by the air in front of it, and the lift does not fade near the tip as it would in flight. That makes my wing flutter a little earlier than a flying one."
     },
     {
       "heading": "The Wind Tunnel Above",
